@@ -1,12 +1,14 @@
 # Raahat — Local winter clothing donations
 
-[Run locally](#run-locally) · [Try the demo](#try-it-in-two-minutes) · [Watch the walkthrough](public/tour.mp4) · [Deploy on AWS](DEPLOY.md)
+**[Open the live website](https://main.d2mxfxtif6y0jx.amplifyapp.com/)** · **[Watch the 2-minute demo](https://main.d2mxfxtif6y0jx.amplifyapp.com/tour.mp4)**
+
+No sign-in required. On the **Demo board**, choose **Suggested pickup** to follow five jackets from pickup to delivery. [Follow the step-by-step guide](#try-it-in-two-minutes) or [run Raahat locally](#run-locally).
 
 **A neighborhood exchange for warm clothing.** Anyone can post spare winter wear or report a confirmed need. A volunteer picks a 5 km or 10 km area, collects a compatible bag and hands it to a community contact or an NGO. Recipients do not need a device or account.
 
 Built for [Winter Hacks](https://www.wemakedevs.org/aws/winter), inspired by Blanket Run. This is a working pilot with two separate boards. Demo records are fictional. No affiliated organization or field delivery is implied.
 
-[![Raahat updates the volunteer’s map to deliver two jackets to a shelter and three near a mandir](public/tour.jpg)](public/tour.mp4)
+[![Watch the demo showing two jackets delivered to a shelter and three near a mandir](public/tour.jpg)](https://main.d2mxfxtif6y0jx.amplifyapp.com/tour.mp4)
 
 **What happens when a shelter needs fewer jackets after pickup?** In the demo, a volunteer collects five jackets. When the shelter reduces its request to two, Raahat finds a nearby request for the other three. The volunteer reviews the new route and confirms each delivery with a separate one-time code.
 

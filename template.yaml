@@ -1,0 +1,127 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Raahat community pilot
+Parameters:
+  WebOrigin:
+    Type: String
+    Description: Exact frontend origin including https and no trailing slash
+    AllowedPattern: '^https?://[a-zA-Z0-9.:-]+$'
+  EnableRouting:
+    Type: String
+    AllowedValues: ['true','false']
+    Default: 'false'
+  VisionModel:
+    Type: String
+    Default: ''
+    AllowedPattern: '^[a-zA-Z0-9.:-]*$'
+    Description: Optional regional Bedrock image-capable foundation model ID
+Conditions:
+  UseVision: !Not [!Equals [!Ref VisionModel, '']]
+  UseRouting: !Equals [!Ref EnableRouting, 'true']
+Resources:
+  Board:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref WebOrigin
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [authorization, content-type, x-demo]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+      RouteSettings:
+        'POST /api/photo':
+          ThrottlingBurstLimit: 2
+          ThrottlingRateLimit: 0.2
+        'POST /api/route':
+          ThrottlingBurstLimit: 2
+          ThrottlingRateLimit: 0.5
+  Service:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .artifacts/function/
+      Handler: index.handler
+      Runtime: nodejs24.x
+      MemorySize: 384
+      Timeout: 20
+      Environment:
+        Variables:
+          TABLE: !Ref Board
+          ROUTING: !Ref EnableRouting
+          MODEL_ID: !Ref VisionModel
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt Board.Arn
+            - !If
+              - UseRouting
+              - Effect: Allow
+                Action: geo-routes:CalculateRoutes
+                Resource: !Sub 'arn:${AWS::Partition}:geo-routes:${AWS::Region}::provider/default'
+              - !Ref AWS::NoValue
+            - !If
+              - UseVision
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${VisionModel}'
+              - !Ref AWS::NoValue
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /api/health
+            Method: GET
+        Read:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /api/board
+            Method: GET
+        Change:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /api/board
+            Method: POST
+        Photo:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /api/photo
+            Method: POST
+        Route:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /api/route
+            Method: POST
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Service}'
+      RetentionInDays: 7
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  FunctionName:
+    Value: !Ref Service
+  TableName:
+    Value: !Ref Board

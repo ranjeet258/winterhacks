@@ -1,0 +1,40 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Raahat manual Amplify hosting and private Lambda artifacts",
+  "Resources": {
+    "Site": {
+      "Type": "AWS::Amplify::App",
+      "Properties": {
+        "Name": "raahat-winter",
+        "Platform": "WEB",
+        "CustomHeaders": "customHeaders:\n  - pattern: '**/*'\n    headers:\n      - key: X-Content-Type-Options\n        value: nosniff\n      - key: X-Frame-Options\n        value: DENY\n      - key: Referrer-Policy\n        value: strict-origin-when-cross-origin\n"
+      }
+    },
+    "Live": {
+      "Type": "AWS::Amplify::Branch",
+      "Properties": {
+        "AppId": {"Fn::GetAtt": ["Site", "AppId"]},
+        "BranchName": "main",
+        "Stage": "PRODUCTION",
+        "EnableAutoBuild": false
+      }
+    },
+    "Releases": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true, "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true, "RestrictPublicBuckets": true
+        },
+        "LifecycleConfiguration": { "Rules": [
+          {"Status": "Enabled", "Prefix": "lambda/", "ExpirationInDays": 30}
+        ]}
+      }
+    }
+  },
+  "Outputs": {
+    "AppId": {"Value": {"Fn::GetAtt": ["Site", "AppId"]}},
+    "SiteURL": {"Value": {"Fn::Join": ["", ["https://main.", {"Fn::GetAtt": ["Site", "DefaultDomain"]}]]}},
+    "Bucket": {"Value": {"Ref": "Releases"}}
+  }
+}

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Raahat | Winter drive recognition</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#122f39;background:#f6f5f0;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#fffefa;border-bottom:1px solid #dadfd9}
+.row,main{max-width:1230px;margin:auto;padding:0 4vw}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px}
+.brand{display:flex;align-items:center;font-size:24px;letter-spacing:-1px;font-weight:750;gap:8px}
+.pill{color:#98421e;background:#fff0e3;padding:5px 12px;font-size:12px;border-radius:20px;font-weight:650}
+main{padding-top:32px;padding-bottom:36px}
+h1{font:normal clamp(32px,4.2vw,46px)/1.15 Georgia,serif;letter-spacing:-1.4px;margin:0 0 8px}
+p{margin:0}
+.muted{color:#516569}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 314px;gap:28px;margin-top:24px;align-items:start}
+.paper{border:1px solid #d2dcd7;display:grid;place-items:center;min-width:0;background:radial-gradient(#cbd5d0 .9px,transparent 1px) 0 0/13px 13px,#e7ede8;padding:clamp(12px,2.2vw,33px);border-radius:16px}
+canvas{width:100%;height:auto;display:block;max-width:100%;min-width:0;box-shadow:0 9px 24px #14302720,0 1px 4px #14302719}
+.square canvas{max-width:478px}
+.panel{padding:21px;background:#fffefa;border:1px solid #d6ded8;border-radius:16px;display:grid;gap:18px;min-width:0}
+fieldset{display:grid;gap:7px;border:none;padding:0;margin:0;min-width:0}
+legend,.label{font-weight:650;font-size:13px;margin-bottom:7px;padding:0}
+.segments{display:flex;gap:4px;padding:4px;border-radius:10px;background:#edf0ec}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{min-height:43px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c04b17;outline-offset:3px}
+button{font-weight:650;border:1px solid #c6d0ca;border-radius:9px;background:#fffefa;padding:9px 11px;font-size:14px}
+button:disabled{cursor:default;opacity:.6}
+button:hover:not(:disabled){filter:brightness(.96)}
+.segments button{flex:1;background:none;border:none;font-size:13px;padding:5px 7px;font-weight:600;color:#4d6367}
+.segments [aria-pressed=true]{background:#153740;box-shadow:0 2px 5px #173c401b;color:white}
+.primary{background:#a63912;color:#fff;border-color:#a63912}
+select,textarea{width:100%;background:white;border:1px solid #ccd5cf;border-radius:8px;padding:9px}
+.select label{display:block}
+.privacy{display:flex;align-items:center;gap:8px;min-height:40px}
+input{width:17px;height:17px;accent-color:#006a55}
+.block{display:grid;gap:8px}
+.small{font-size:13px}
+.tip{font-size:13px;line-height:1.5;color:#47625f}
+.status{color:#00634e;font-size:13px;font-weight:600}
+.status:empty,[hidden]{display:none!important}
+textarea{font-size:13px;resize:vertical;min-height:95px}
+footer{font-size:13px;color:#516569;margin-top:18px}
+@media(max-width:780px){.layout{grid-template-columns:minmax(0,1fr);gap:16px}.panel{gap:12px;padding:17px}main{padding-top:21px}.row{min-height:60px}.layout{margin-top:16px}.paper{padding:10px}.square canvas{max-width:380px}}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+ body,main,.layout,.paper{display:block;padding:0;margin:0;background:white;border:0;max-width:none}
+ header,h1,main>p,.panel,footer{display:none}
+ canvas{box-shadow:none;width:100%;height:auto;max-height:190mm;object-fit:contain;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div class="row"><div class="brand">
+<svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#a63912" d="M5 26V12a9 9 0 0 1 9-9h4a8 8 0 0 1 0 16h-4"/><path stroke="#f47739" d="M12 11v3c0 7 7 13 15 13"/></svg>
+Raahat</div><div class="pill">Winter drive · Demo</div></div></header>
+<main>
+<h1>A little warmth goes a long way.</h1>
+<p class="muted">One run, five jackets, two handoffs. See how each contribution is recognized.</p>
+<div class="layout">
+ <div class="paper" id="stage"><canvas id="art" role="img" aria-label="Sample contribution certificate"></canvas></div>
+ <aside class="panel" aria-label="Recognition options">
+  <fieldset><legend>Choose a sample role</legend>
+   <div class="segments" id="roles">
+    <button data-role="donor" aria-pressed="true">Donor</button>
+    <button data-role="volunteer" aria-pressed="false">Volunteer</button>
+    <button data-role="ngo" aria-pressed="false">NGO</button>
+   </div>
+  </fieldset>
+  <div id="desk" class="select" hidden><label class="label" for="org">Receiving desk</label>
+    <select id="org"><option value="seva">Seva Hall · 2 jackets</option><option value="udaan">Udaan · 3 jackets</option></select>
+  </div>
+  <fieldset><legend>Format</legend>
+   <div class="segments" id="formats">
+    <button data-format="cert" aria-pressed="true">Certificate</button>
+    <button data-format="social" aria-pressed="false">Social card</button>
+   </div>
+  </fieldset>
+  <div id="social" class="block" hidden>
+   <label class="privacy small"><input id="showName" type="checkbox"><span id="nameLabel">Show name on card</span></label>
+   <label for="caption" class="label">Suggested caption</label>
+   <textarea id="caption" readonly></textarea>
+   <button id="copy">Copy caption</button>
+  </div>
+  <div class="block">
+   <button class="primary" id="download">Download certificate · PNG</button>
+   <button id="print">Print / Save as PDF</button>
+   <button id="share" hidden>Share card…</button>
+   <div class="tip" id="hint"></div>
+   <div class="status" id="status" role="status"></div>
+  </div>
+ </aside>
+</div>
+<footer>Fictional records for the hackathon demo. No personal data leaves this page unless you choose to share a file.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('art'),ctx=canvas.getContext('2d');
+const records={
+ donor:{name:'Riya Shah',award:'Donation',count:5,kind:'Donor',line:'for contributing five winter jackets to the Raahat winter drive.',detail:'Both receiving desks have confirmed their handoffs.',verb:'donated',caption:'I donated 5 jackets to the Raahat winter drive.'},
+ volunteer:{name:'Meera Rao',award:'Service',count:5,kind:'Volunteer',line:'for delivering five winter jackets on one volunteer run.',detail:'Two receiving desks confirmed the handoffs.',verb:'delivered',caption:'I completed one volunteer run, delivering 5 jackets across 2 handoffs.'},
+ seva:{name:'Seva Hall',award:'Appreciation',count:2,kind:'NGO partner',line:'for receiving two winter jackets as a collection partner.',detail:'This acknowledgment covers the handoff to the receiving desk.',verb:'received',caption:'Our receiving desk accepted 2 jackets for the Raahat winter drive.'},
+ udaan:{name:'Udaan',award:'Appreciation',count:3,kind:'NGO partner',line:'for receiving three winter jackets as a collection partner.',detail:'This acknowledgment covers the handoff to the receiving desk.',verb:'received',caption:'Our receiving desk accepted 3 jackets for the Raahat winter drive.'}
+};
+let role='donor',social=false,shareFile=null,version=0;
+const ink='#122f39',rust='#a63912',green='#006a55',paper='#fffaf0',orange='#ee7740';
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function text(str,x,y,font,color=ink,maxWidth=1450,align='center'){
+ ctx.fillStyle=color;ctx.textAlign=align;ctx.font=font;ctx.fillText(str,x,y,maxWidth);
+}
+function path(data,color,width=0){
+ const p=new Path2D(data);
+ if(width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(p)}
+ else{ctx.fillStyle=color;ctx.fill(p)}
+}
+function star(x,y,r,c){
+ ctx.save();ctx.translate(x,y);
+ for(let j=0;j<4;j++){
+  ctx.rotate(Math.PI/2);path('M0 0 Q-1 -1 -'+r*.42+' -'+r*.42+' Q-1 -1 0 -'+r+' Q1 -1 '+r*.42+' -'+r*.42+' Q1 0 0 0',c)
+ }
+ ctx.restore();
+}
+function logo(x,y,k){
+ ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.lineCap='round';
+ path('M5 26V12a9 9 0 0 1 9-9h4a8 8 0 0 1 0 16h-4',rust,5);
+ path('M12 11v3c0 7 7 13 15 13',orange,5);
+ text('Raahat',42,28,'bold 34px Arial',ink,160,'left');ctx.restore();
+}
+function weave(w,h){
+ const palette=['#006a55','#eb7a3b','#edb568','#a63912','#143742'];
+ for(const y of [0,h-24]){
+  for(let x=0,i=0;x<w;x+=24,i++){
+   rect(x,y,24,24,palette[i%5]);
+   ctx.save();ctx.translate(x+12,y+12);ctx.rotate(Math.PI/4);rect(-5,-5,10,10,paper);ctx.restore();
+  }
+ }
+}
+function skyline(w,h){
+ ctx.save();ctx.translate(0,h-24);ctx.scale(w/1080,1);
+ path('M0 0V-186Q140 -198 268 -125T595 -137Q821 -239 1080 -170V0Z','#f2d9b3');
+ path('M0 0V-141Q158 -94 402 -139T771 -110Q910 -73 1080 -166V0Z','#a2c9b1');
+ for(const [x,y,k] of [[45,-110,.8],[99,-103,.55],[289,-100,.65],[330,-103,.83],[740,-97,.68],[924,-99,.54],[1004,-112,.88]]){
+  ctx.save();ctx.translate(x,y);ctx.scale(k,k);rect(-4,-20,8,33,ink);
+  path('M0 -107L-26 -60H-15L-35 -23H-21L-43 0H43L21 -23H35L15 -60H26Z','#215d52');ctx.restore();
+ }
+ function house(x,y,k){
+  ctx.save();ctx.translate(x,y);ctx.scale(k,k);rect(-39,-47,78,63,paper);rect(20,-78,12,32,ink);
+  path('M-52 -45L0 -86L52 -45Z',rust);rect(-24,-32,17,18,'#f8aa48');rect(7,-32,18,34,ink);ctx.restore();
+ }
+ house(206,-99,1);house(819,-102,.9);house(872,-89,.7);
+ path('M0 0V-100C235 -67 342 -111 534 -105S950 -52 1080 -126V0Z',ink);
+ const line='M0 -62C207 -5 412 -124 700 -66S937 -47 1080 -67';
+ path(line,orange,11);ctx.setLineDash([5,8]);path(line,paper,2);ctx.setLineDash([]);
+ ctx.restore();
+}
+function draw(r){
+ const w=social?1080:1600,h=social?1080:1132;
+ canvas.width=w;canvas.height=h;rect(0,0,w,h,paper);
+ const mid=w/2;
+ if(!social){
+  rect(29,47,w-58,2,'#cfa979');rect(29,h-49,w-58,2,'#cfa979');
+  for(const x of [29,w-31])rect(x,47,2,h-94,'#cfa979');
+  logo(84,87,1.62);
+  text('WINTER DRIVE    /    2026',w-88,127,'bold 24px Arial',ink,550,'right');
+  star(mid,180,36,rust);
+  for(const x of [mid-64,mid+64])star(x,180,12,'#ae783a');
+  text('Certificate of '+r.award,mid,312,'94px Georgia',ink,1420);
+  text('P R E S E N T E D   T O',mid,393,'bold 23px Arial',rust);
+  text(r.name,mid,513,'italic 99px Georgia',green,1270);
+  rect(488,550,624,2,'#d2b893');
+  text(r.line,mid,628,'36px Georgia',ink,1400);
+  text(r.detail,mid,690,'29px Arial','#42616a',1340);
+  text('20 DEC 2026     /     '+r.kind.toUpperCase()+'     /     SAMPLE CERTIFICATE',mid,798,'bold 23px Arial',rust,1280);
+ }else{
+  logo(68,78,1.55);
+  text('WINTER DRIVE    /    DEMO',1010,116,'bold 22px Arial',rust,530,'right');
+  text(r.kind.toUpperCase(),mid,237,'bold 28px Arial',green);
+  text(String(r.count),mid,504,'bold 312px Georgia',rust);
+  for(const x of [mid-204,mid+204])star(x,405,42,'#df8735');
+  text('jackets '+r.verb,mid,615,'80px Georgia',ink,964);
+  text($('showName').checked?r.name:'Raahat winter drive',mid,703,'bold 34px Arial',green,932);
+  text('20 December 2026',mid,765,'26px Arial',ink);
+ }
+ skyline(w,h);weave(w,h);
+ canvas.setAttribute('aria-label',social?'Demo social card. '+r.count+' jackets '+r.verb+'. '+($('showName').checked?r.name:'Name hidden.'):'Sample certificate of '+r.award+' for '+r.name+' '+r.line);
+}
+function prepare(){
+ const rev=++version,r=records[role==='ngo'?$('org').value:role];
+ shareFile=null;$('status').textContent='';
+ document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===role)));
+ document.querySelectorAll('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.format==='social')===social)));
+ $('desk').hidden=role!=='ngo';$('social').hidden=!social;$('print').hidden=social;
+ $('stage').classList.toggle('square',social);$('nameLabel').textContent='Include '+r.name+' on the card';
+ $('caption').value='Demo · '+r.caption+' #Raahat #WinterDrive';
+ $('share').hidden=true;$('download').disabled=true;
+ $('download').textContent=social?'Download social card · PNG':'Download certificate · PNG';
+ $('hint').textContent=social?'Save the card and attach it in your social app.':'The certificate includes a name. Choose Social card for an anonymous version.';
+ draw(r);
+ canvas.toBlob(blob=>{
+  if(rev!==version)return;
+  if(!blob){$('status').textContent='Image export is unavailable here. Try another browser.';return}
+  shareFile=new File([blob],'raahat-demo-'+role+(social?'-card':'-certificate')+'.png',{type:'image/png'});
+  $('download').disabled=false;
+  if(social&&navigator.share&&navigator.canShare){
+   try{if(navigator.canShare({files:[shareFile]})){
+    $('share').hidden=false;$('hint').textContent='Choose an app in your device’s share sheet. The caption can be copied separately.';
+   }}catch{}
+  }
+ },'image/png');
+}
+function resetPrivacy(){$('showName').checked=false;prepare()}
+document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;resetPrivacy()});
+document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{social=b.dataset.format==='social';resetPrivacy()});
+$('org').onchange=resetPrivacy;$('showName').onchange=prepare;
+$('download').onclick=()=>{
+ if(!shareFile)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(shareFile);a.download=shareFile.name;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('print').onclick=()=>window.print();
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('caption').value);$('status').textContent='Caption copied.'}
+ catch{$('caption').focus();$('caption').select();$('status').textContent='Caption selected. Use your device’s Copy command.'}
+};
+$('share').onclick=async()=>{
+ if(!social||!shareFile)return;
+ const current=version;
+ try{
+  await navigator.share({files:[shareFile]});
+  if(current===version)resetPrivacy();
+ }catch(e){
+  if(current===version)$('status').textContent=e.name==='AbortError'?'Sharing canceled.':'Sharing unavailable. Download the card instead.';
+ }
+};
+resetPrivacy();
+</script>
+</body>
+</html>

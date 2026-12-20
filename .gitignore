@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.aws-sam/
+.artifacts/
+.raahat/
+.env*
+!.env.example
+*.log
+*.tsbuildinfo
+.serena/
+samconfig.toml
+playwright-report/
+test-results/
+coverage/
+.DS_Store
+
+# Local film masters. The compressed tour and captions live in public/.
+/Raahat-*.mp4
+/Raahat-*.jpg
+/Raahat-*.srt
+__pycache__/
+*.pyc
